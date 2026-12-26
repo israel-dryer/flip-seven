@@ -9,17 +9,24 @@ export class SoundService {
   private readonly settingsService = inject(SettingsService);
   private context?: AudioContext;
 
+  /** Two quick notes. */
+  playNextRound() {
+    return this.play([[659.25, 0, 0.12], [880, 0.12, 0.3]]);
+  }
+
   /** A short rising fanfare. */
-  async playWinner() {
+  playWinner() {
+    return this.play([[523.25, 0, 0.15], [659.25, 0.15, 0.15], [783.99, 0.3, 0.15], [1046.5, 0.45, 0.8]]);
+  }
+
+  /** Play notes of [frequency, delay, duration], if sound is turned on and the browser allows it. */
+  private async play(notes: [number, number, number][]) {
     const settings = await this.settingsService.getSettings();
     if (!settings?.soundEffects) return;
     try {
       this.context ??= new AudioContext();
       await this.context.resume();
-      this.playNote(523.25, 0, 0.15);
-      this.playNote(659.25, 0.15, 0.15);
-      this.playNote(783.99, 0.3, 0.15);
-      this.playNote(1046.5, 0.45, 0.8);
+      notes.forEach(note => this.playNote(...note));
     } catch (e) {
       console.error('Failed to play sound:', e);
     }

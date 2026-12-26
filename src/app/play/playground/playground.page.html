@@ -24,6 +24,11 @@
         <span>{{ elapsed() }}</span>
       </div>
 
+      <!-- Tracking the round creates a new element for every round, which starts the animation -->
+      @for (index of [playService.roundIndex()]; track index) {
+        <div class="round-splash" role="status">Round {{ index + 1 }}</div>
+      }
+
       @for (player of players(); track player.id) {
         <div class="player-row">
           <div class="player-info">
@@ -55,7 +60,7 @@
           <ion-icon slot="icon-only" name="stats-chart"></ion-icon>
         </ion-button>
         <ion-button class="finish-button" [disabled]="!playService.canFinishRound()" (click)="finishRound()">
-          {{ playService.isLastRound() ? 'Finish round' : 'Back to round ' + game.rounds.length }}
+          {{ playService.isLastRound() ? 'Finish round ' + game.rounds.length : 'Back to round ' + game.rounds.length }}
         </ion-button>
         <ion-button fill="clear" color="secondary" aria-label="End game" (click)="showEndGameAlert()">
           <ion-icon slot="icon-only" name="flag"></ion-icon>

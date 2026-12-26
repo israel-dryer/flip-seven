@@ -19,6 +19,37 @@ ion-toolbar {
   font-variant-numeric: tabular-nums;
 }
 
+// Shows briefly when the round changes
+.round-splash {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  z-index: 10;
+  padding: 1rem 2rem;
+  color: var(--md-onPrimary);
+  background: var(--md-primary);
+  border-radius: 16px;
+  font-size: 2.25rem;
+  font-weight: bold;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: splash 1.3s ease-out;
+}
+
+@keyframes splash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  15%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-splash {
+    animation-timing-function: step-end;
+  }
+}
+
 .player-row {
   display: flex;
   align-items: center;

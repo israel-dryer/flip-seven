@@ -22,11 +22,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  // Network-first strategy
-  event.respondWith(fetch(event.request));
-});
-
 // Listen for messages from the app
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {

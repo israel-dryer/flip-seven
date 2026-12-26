@@ -90,7 +90,10 @@ export class PlaygroundPage implements OnDestroy {
     const result = await this.playService.finishRound();
     if (result.type === 'won') {
       await this.announceWinner(gameId!);
-    } else if (result.type === 'tie') {
+      return;
+    }
+    this.soundService.playNextRound();
+    if (result.type === 'tie') {
       const toast = await this.toastController.create({
         message: `Tied at ${result.score}. Play another round!`,
         duration: 4000,
