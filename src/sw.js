@@ -1,5 +1,5 @@
 // Service worker for PWA
-const CACHE_NAME = 'flip-seven-v0.1.0';
+const CACHE_NAME = 'flip-seven-v0.1.1';
 
 self.addEventListener('install', (event) => {
   // Skip waiting to activate new service worker immediately
