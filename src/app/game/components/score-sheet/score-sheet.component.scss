@@ -1,0 +1,44 @@
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--md-outlineVariant);
+  text-align: center;
+  white-space: nowrap;
+}
+
+// Keep the round numbers in view when there are many players
+th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--ion-background-color);
+  color: var(--md-onSurfaceVariant);
+  font-weight: 500;
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: none;
+  color: var(--md-primary);
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.bust {
+  color: var(--md-error);
+}
+
+.empty {
+  padding: 2rem;
+  color: var(--md-onSurfaceVariant);
+  text-align: center;
+}

@@ -1,0 +1,19 @@
+<ion-modal #modal [isOpen]="!!game()" [backdropDismiss]="false" (didDismiss)="onDismissed($event.detail.role)">
+  <ng-template>
+    <div class="winner-content">
+      <ion-icon class="trophy" name="trophy" aria-hidden="true"></ion-icon>
+      <h1>{{ winnerName() }} is victorious!</h1>
+      <ol>
+        @for (entry of standings(); track entry.player.id) {
+          <li [class.winner]="entry.player.id === game()?.winnerPlayerId">
+            <span>{{ entry.rank }}.</span>
+            <span class="name">{{ entry.player.name }}</span>
+            <span>{{ entry.total }}</span>
+          </li>
+        }
+      </ol>
+      <ion-button expand="block" (click)="modal.dismiss(null, 'done')">Done</ion-button>
+      <ion-button expand="block" fill="clear" (click)="modal.dismiss(null, 'edit')">Fix a score</ion-button>
+    </div>
+  </ng-template>
+</ion-modal>

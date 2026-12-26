@@ -1,8 +1,8 @@
-const STORAGE_KEY = 'Greed.syncedDocs';
+const STORAGE_KEY = 'FlipSeven.syncedDocs';
 
 interface SyncState {
   uid: string;
-  /** Hash of the last known cloud version of each document, e.g. {'turns/12': 'x1y2z3'} */
+  /** Hash of the last known cloud version of each document, e.g. {'games/12': 'x1y2z3'} */
   docs: Record<string, string>;
 }
 

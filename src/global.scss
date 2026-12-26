@@ -28,19 +28,9 @@
   font-style: italic;
 }
 
-.md .sd-swiper-slide {
-  height: calc(100vh - 120px);
-}
-
-.ios .sd-swiper-slide {
-  height: calc(100vh - 100px);
-}
 
 
-.rules-alert .alert-message {
-  white-space: pre-line;
-  line-height: 1.8;
-}
+
 
 @media (prefers-color-scheme: dark) {
   .md .sd-tabs-border {

@@ -4,7 +4,7 @@ import { Player, DEFAULT_PLAYER_STATS } from "../shared/types";
 import { BehaviorSubject } from "rxjs";
 import { liveQuery } from "dexie";
 
-const ACTIVE_PLAYER_KEY = 'Greed.activePlayer';
+const ACTIVE_PLAYER_KEY = 'FlipSeven.activePlayer';
 
 @Injectable({
   providedIn: 'root'

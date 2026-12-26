@@ -20,36 +20,29 @@ export class PlayerSummaryComponent {
   lastPlayed = computed(() => this.formatLastPlayed(this.player()));
   gamesPlayed = computed(() => this.player().gamesPlayed.toLocaleString());
   gamesWon = computed(() => this.player().gamesWon.toLocaleString());
-  winRate = computed(() => this.formatWinRate(this.player()));
-  turnsTaken = computed(() => this.player().turnsTaken.toLocaleString());
-  totalBanked = computed(() => this.player().totalBanked.toLocaleString());
-  avgBank = computed(() => this.formatAvgBank(this.player()));
-  largestBank = computed(() => this.player().largestBank.toLocaleString());
+  gamesLost = computed(() => this.player().gamesLost.toLocaleString());
+  winRate = computed(() => this.formatRate(this.player().gamesWon, this.player().gamesPlayed));
+  highestRound = computed(() => this.player().highestRound.toLocaleString());
+  highestGame = computed(() => this.player().highestGame.toLocaleString());
+  avgRound = computed(() => this.formatAverage(this.player()));
+  roundsPlayed = computed(() => this.player().roundsPlayed.toLocaleString());
+  totalPoints = computed(() => this.player().totalPoints.toLocaleString());
   busts = computed(() => this.player().busts.toLocaleString());
-  bustRate = computed(() => this.formatBustRate(this.player()));
+  bustRate = computed(() => this.formatRate(this.player().busts, this.player().roundsPlayed));
 
   formatLastPlayed(player: Player): string {
     return player.lastPlayed === 0 ? 'Never' : new Date(player.lastPlayed).toLocaleString();
   }
 
-  formatWinRate(player: Player): string {
-    if (player.gamesPlayed === 0) return '0%';
-    return (player.gamesWon / player.gamesPlayed).toLocaleString(undefined, {
+  formatRate(count: number, total: number): string {
+    return (total === 0 ? 0 : count / total).toLocaleString(undefined, {
       style: 'percent',
       maximumFractionDigits: 1
     });
   }
 
-  formatAvgBank(player: Player): string {
-    if (player.turnsTaken === 0) return '0';
-    return Math.round(player.totalBanked / player.turnsTaken).toLocaleString();
-  }
-
-  formatBustRate(player: Player): string {
-    if (player.turnsTaken === 0) return '0%';
-    return (player.busts / player.turnsTaken).toLocaleString(undefined, {
-      style: 'percent',
-      maximumFractionDigits: 1
-    });
+  formatAverage(player: Player): string {
+    if (player.roundsPlayed === 0) return '0';
+    return (player.totalPoints / player.roundsPlayed).toLocaleString(undefined, { maximumFractionDigits: 1 });
   }
 }
