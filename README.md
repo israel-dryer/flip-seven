@@ -49,9 +49,8 @@ Output will be in `www/`
 ### Deploy to Firebase Hosting
 
 ```bash
-# First time only: log in and choose the hosting project (this creates .firebaserc)
+# Login to Firebase (first time only)
 firebase login
-firebase use --add
 
 # Build and deploy
 npm run deploy
