@@ -140,7 +140,7 @@ export class LoginPage implements OnInit {
   }
 
   continueWithoutAccount() {
-    localStorage.setItem('Greed.authSkipped', 'true');
+    localStorage.setItem('FlipSeven.authSkipped', 'true');
     this.router.navigate(['/tabs/home'], {replaceUrl: true});
   }
 }

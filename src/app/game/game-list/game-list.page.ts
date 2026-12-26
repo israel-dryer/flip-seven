@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { GreedGame } from "../../shared/types";
+import { Game } from "../../shared/types";
 import { GameService } from "../game.service";
 import { liveQuery } from "dexie";
 import { Router } from "@angular/router";
@@ -16,7 +16,7 @@ import { GameDetailCardComponent } from "../components/game-detail-card/game-det
 })
 export class GameListPage implements OnInit {
 
-  games = signal<GreedGame[]>([]);
+  games = signal<Game[]>([]);
   readonly gameService = inject(GameService);
   readonly router = inject(Router);
 

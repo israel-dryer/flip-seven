@@ -1,8 +1,9 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { GreedGame } from "../../../shared/types";
+import { Game } from "../../../shared/types";
+import { getPlayedRounds } from "../../../shared/scoring";
 import { IonIcon, IonRippleEffect, IonText } from "@ionic/angular/standalone";
 import { addIcons } from "ionicons";
-import { calendarClear, ellipse, ellipseOutline, timer } from "ionicons/icons";
+import { calendarClear, ellipse, ellipseOutline, layers, timer } from "ionicons/icons";
 import { DatePipe } from "@angular/common";
 import { Router } from "@angular/router";
 import { GameService } from "../../game.service";
@@ -20,27 +21,24 @@ import { GameService } from "../../game.service";
 })
 export class GameDetailCardComponent {
 
-  game = model<GreedGame>();
+  game = model<Game>();
 
-  gameTurns = computed(() => this.formatGameTurns(this.game()));
+  roundCount = computed(() => this.formatRoundCount(this.game()));
   gameDuration = computed(() => this.formatGameDuration(this.game()));
 
   readonly gameService = inject(GameService);
   readonly router = inject(Router);
 
   constructor() {
-    addIcons({ ellipse, ellipseOutline, calendarClear, timer });
+    addIcons({ ellipse, ellipseOutline, calendarClear, layers, timer });
   }
 
-  formatGameTurns(game?: GreedGame) {
-    if (!game) {
-      return '0 turns';
-    }
-    const turns = game.turnNumber - 1;
-    return turns.toLocaleString() + (turns === 1 ? ' turn' : ' turns');
+  formatRoundCount(game?: Game) {
+    const rounds = game ? getPlayedRounds(game.rounds).length : 0;
+    return rounds + (rounds === 1 ? ' round' : ' rounds');
   }
 
-  formatGameDuration(game?: GreedGame) {
+  formatGameDuration(game?: Game) {
     if (!game) {
       return '0 mins';
     }

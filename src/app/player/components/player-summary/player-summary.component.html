@@ -12,7 +12,12 @@
       </ion-item>
       <ion-item>
         <ion-input readonly [value]="gamesWon()" >
-          <ion-label slot="label" color="medium">Games Won</ion-label>
+          <ion-label slot="label" color="medium">Wins</ion-label>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input readonly [value]="gamesLost()" >
+          <ion-label slot="label" color="medium">Losses</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
@@ -21,23 +26,28 @@
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="turnsTaken()" >
-          <ion-label slot="label" color="medium">Turns Taken</ion-label>
+        <ion-input readonly [value]="highestRound()" >
+          <ion-label slot="label" color="medium">Highest Round</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="totalBanked()" >
-          <ion-label slot="label" color="medium">Total Points Banked</ion-label>
+        <ion-input readonly [value]="highestGame()" >
+          <ion-label slot="label" color="medium">Highest Game</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="avgBank()" >
-          <ion-label slot="label" color="medium">Avg Points per Turn</ion-label>
+        <ion-input readonly [value]="avgRound()" >
+          <ion-label slot="label" color="medium">Average Round</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="largestBank()" >
-          <ion-label slot="label" color="medium">Largest Bank</ion-label>
+        <ion-input readonly [value]="roundsPlayed()" >
+          <ion-label slot="label" color="medium">Rounds Played</ion-label>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input readonly [value]="totalPoints()" >
+          <ion-label slot="label" color="medium">Total Points</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>

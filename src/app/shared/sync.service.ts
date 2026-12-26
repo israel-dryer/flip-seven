@@ -16,13 +16,13 @@ import {GameService} from '../game/game.service';
 import {PlayService} from '../play/play.service';
 import {StatisticsService} from './statistics.service';
 import {clearSyncedDocs, getSyncedDocs, hashDoc, setSyncedDocs} from './sync-state';
-import {GreedGame, Player, Settings, Turn} from './types';
+import {Game, Player, Settings} from './types';
 
-const APP_PREFIX = 'greed';
+const APP_PREFIX = 'flipseven';
 // Account the local data was last synced with
-const SYNCED_UID_KEY = 'Greed.syncedUid';
+const SYNCED_UID_KEY = 'FlipSeven.syncedUid';
 // Account whose cloud data still has to be merged into the local data
-const PENDING_MERGE_KEY = 'Greed.pendingMergeUid';
+const PENDING_MERGE_KEY = 'FlipSeven.pendingMergeUid';
 // Firestore keeps retrying while offline or over quota, so stop waiting at some point
 const UPLOAD_TIMEOUT_MS = 30_000;
 
@@ -41,7 +41,7 @@ export class SyncService {
   private getUserCollection(collectionName: string) {
     const uid = this.authService.getUserId() ?? auth.currentUser?.uid;
     if (!uid) throw new Error('User not authenticated');
-    // Path: users/{uid}/{app}-{collection} e.g. users/abc123/greed-players
+    // Path: users/{uid}/{app}-{collection} e.g. users/abc123/flipseven-players
     return collection(firestore, 'users', uid, `${APP_PREFIX}-${collectionName}`);
   }
 
@@ -113,9 +113,6 @@ export class SyncService {
     for (const game of await db.games.toArray()) {
       addIfChanged('games', game.id!, this.cleanForFirestore(game));
     }
-    for (const turn of await db.turns.toArray()) {
-      addIfChanged('turns', turn.id!, this.cleanForFirestore(turn));
-    }
     const settings = await db.settings.get(1);
     if (settings) {
       addIfChanged('settings', 1, this.cleanForFirestore(settings));
@@ -142,18 +139,10 @@ export class SyncService {
 
     // Fetch games
     const gamesSnapshot = await getDocs(query(this.getUserCollection('games')));
-    const cloudGames: GreedGame[] = [];
+    const cloudGames: Game[] = [];
     gamesSnapshot.forEach(doc => {
       cloudDocs[`games/${doc.id}`] = hashDoc(doc.data());
-      cloudGames.push(doc.data() as GreedGame);
-    });
-
-    // Fetch turns
-    const turnsSnapshot = await getDocs(query(this.getUserCollection('turns')));
-    const cloudTurns: Turn[] = [];
-    turnsSnapshot.forEach(doc => {
-      cloudDocs[`turns/${doc.id}`] = hashDoc(doc.data());
-      cloudTurns.push(doc.data() as Turn);
+      cloudGames.push(doc.data() as Game);
     });
 
     // Fetch settings
@@ -171,15 +160,14 @@ export class SyncService {
     let gameIds: Map<number, number> | undefined;
     const activeGameId = (await this.gameService.getActiveGame())?.id;
 
-    await db.transaction('rw', db.players, db.games, db.turns, db.settings, async () => {
+    await db.transaction('rw', db.players, db.games, db.settings, async () => {
       if (cloudPlayers.length > 0 || cloudGames.length > 0) {
-        const cloud = {players: cloudPlayers, games: cloudGames, turns: cloudTurns};
+        const cloud = {players: cloudPlayers, games: cloudGames};
         const local = isOtherAccount
-          ? {players: [], games: [], turns: []}
+          ? {players: [], games: []}
           : {
             players: await db.players.toArray(),
-            games: await db.games.toArray(),
-            turns: await db.turns.toArray()
+            games: await db.games.toArray()
           };
         const merged = mergeGameData(cloud, local);
         changedPlayerIds = merged.changedPlayerIds;
@@ -189,8 +177,6 @@ export class SyncService {
         await db.players.bulkPut(merged.players);
         await db.games.clear();
         await db.games.bulkPut(merged.games);
-        await db.turns.clear();
-        await db.turns.bulkPut(merged.turns);
       }
       if (cloudSettings) {
         await db.settings.put(cloudSettings, 1);
@@ -200,15 +186,13 @@ export class SyncService {
     localStorage.removeItem(PENDING_MERGE_KEY);
 
     // These point at records by id, and the ids may have changed
-    localStorage.removeItem('Greed.activePlayer');
+    localStorage.removeItem('FlipSeven.activePlayer');
     if (gameIds && activeGameId !== undefined) {
       const id = gameIds.get(activeGameId);
       await this.playService.reloadActiveGame(id === undefined ? undefined : await db.games.get(id));
     }
 
-    for (const id of changedPlayerIds) {
-      await this.statisticsService.updatePlayerStatsById(id);
-    }
+    await this.statisticsService.updatePlayerStats(changedPlayerIds);
 
     console.log('Data synced from cloud');
   }
@@ -220,7 +204,7 @@ export class SyncService {
     clearSyncedDocs();
 
     // Delete all user data from Firestore
-    const collections = ['players', 'games', 'turns', 'settings'];
+    const collections = ['players', 'games', 'settings'];
 
     for (const collectionName of collections) {
       const snapshot = await getDocs(this.getUserCollection(collectionName));

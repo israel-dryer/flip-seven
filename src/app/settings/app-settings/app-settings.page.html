@@ -30,58 +30,22 @@
               (ionChange)="targetScoreChanged($event)">
             </ion-input>
           </ion-item>
-
-          <ion-item>
-            <ion-input
-              type="number"
-              label="On-Board Threshold"
-              [value]="settings.defaultRules.onBoardThreshold"
-              (ionChange)="onBoardThresholdChanged($event)">
-            </ion-input>
-          </ion-item>
-
-          <ion-item>
-            <ion-toggle
-              [checked]="settings.defaultRules.mustHitExactly"
-              (ionChange)="mustHitExactlyChanged($event)">
-              <ion-label>
-                <h2>Hit Goal Exactly</h2>
-                <ion-note class="ion-text-wrap">Can't exceed the target score</ion-note>
-              </ion-label>
-            </ion-toggle>
-          </ion-item>
-
-          @if (settings.defaultRules.mustHitExactly) {
-            <ion-item>
-              <ion-select
-                label="Overshoot Penalty"
-                [value]="settings.defaultRules.overshootPenaltyType"
-                (ionChange)="overshootPenaltyChanged($event)">
-                <ion-select-option value="lose_full_bank">Lose Full Turn</ion-select-option>
-                <ion-select-option value="lose_overshoot_only">Lose Overshoot Only</ion-select-option>
-                <ion-select-option value="cap_at_target">Cap at Target</ion-select-option>
-              </ion-select>
-            </ion-item>
-          }
-
-          <ion-item>
-            <ion-toggle
-              [checked]="settings.defaultRules.allowCarryOverBank"
-              (ionChange)="allowCarryOverChanged($event)">
-              <ion-label>
-                <h2>Allow Carry-Over</h2>
-                <ion-note class="ion-text-wrap">Can take previous player's banked points</ion-note>
-              </ion-label>
-            </ion-toggle>
-          </ion-item>
-
         </ion-list>
       </section>
 
-      <ion-button fill="clear" expand="block" color="secondary" class="reset-button" (click)="resetRulesToDefault()">
-        <ion-icon slot="start" name="refresh"></ion-icon>
-        Reset Rules to Default
-      </ion-button>
+      <!-- Sound -->
+      <section class="sd-section-container">
+        <ion-item class="sd-section-header" lines="full">
+          <ion-label>Sound</ion-label>
+        </ion-item>
+        <ion-list lines="none">
+          <ion-item>
+            <ion-toggle [checked]="settings.soundEffects" (ionChange)="soundEffectsChanged($event)">
+              Winner Fanfare
+            </ion-toggle>
+          </ion-item>
+        </ion-list>
+      </section>
 
       <!-- Account -->
       <section class="sd-section-container">

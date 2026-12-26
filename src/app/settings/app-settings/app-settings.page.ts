@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import {
   AlertController,
   IonBackButton,
-  IonButton,
   IonButtons,
   IonContent,
   IonHeader,
@@ -14,14 +13,12 @@ import {
   IonLabel,
   IonList,
   IonNote,
-  IonSelect,
-  IonSelectOption,
   IonText,
   IonTitle,
   IonToggle,
   IonToolbar
 } from '@ionic/angular/standalone';
-import { Settings, GameRules, DEFAULT_GAME_RULES, DEFAULT_SCORE_PRESETS } from "../../shared/types";
+import { Settings } from "../../shared/types";
 import { SettingsService } from "../settings.service";
 import { Router } from "@angular/router";
 import { addIcons } from "ionicons";
@@ -29,6 +26,7 @@ import { cloudUpload, exit, gitCommit, lockClosed, logIn, newspaper, server, tra
 import { APP_VERSION } from "../../../main";
 import { AuthService } from "../../shared/auth.service";
 import { SyncService } from "../../shared/sync.service";
+import { PlayService } from "../../play/play.service";
 import { db } from "../../shared/database";
 
 @Component({
@@ -38,8 +36,8 @@ import { db } from "../../shared/database";
   standalone: true,
   imports: [
     IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule,
-    IonList, IonItem, IonLabel, IonToggle, IonButton, IonButtons, IonBackButton,
-    IonNote, IonIcon, IonText, IonInput, IonSelect, IonSelectOption
+    IonList, IonItem, IonLabel, IonToggle, IonButtons, IonBackButton,
+    IonNote, IonIcon, IonText, IonInput
   ]
 })
 export class AppSettingsPage implements OnInit {
@@ -51,6 +49,7 @@ export class AppSettingsPage implements OnInit {
   readonly alertController = inject(AlertController);
   readonly authService = inject(AuthService);
   readonly syncService = inject(SyncService);
+  readonly playService = inject(PlayService);
 
   readonly isLoggedIn = computed(() => this.authService.isAuthenticated());
   readonly userEmail = computed(() => this.authService.getUserEmail());
@@ -60,56 +59,16 @@ export class AppSettingsPage implements OnInit {
     this.settings = await this.settingsService.getSettings();
   }
 
-  // Default Rules Changes
   targetScoreChanged(event: any) {
-    const value = parseInt(event.detail.value);
-    if (this.settings && value > 0) {
-      this.settings.defaultRules.targetScore = value;
+    const targetScore = parseInt(event.detail.value, 10);
+    if (this.settings && targetScore > 0) {
+      this.settings.defaultRules = { targetScore };
       this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
     }
   }
 
-  onBoardThresholdChanged(event: any) {
-    const value = parseInt(event.detail.value);
-    if (this.settings && value >= 0) {
-      this.settings.defaultRules.onBoardThreshold = value;
-      this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
-    }
-  }
-
-  mustHitExactlyChanged(event: any) {
-    if (this.settings) {
-      this.settings.defaultRules.mustHitExactly = event.detail.checked;
-      this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
-    }
-  }
-
-  overshootPenaltyChanged(event: any) {
-    if (this.settings) {
-      this.settings.defaultRules.overshootPenaltyType = event.detail.value;
-      this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
-    }
-  }
-
-  allowCarryOverChanged(event: any) {
-    if (this.settings) {
-      this.settings.defaultRules.allowCarryOverBank = event.detail.checked;
-      this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
-    }
-  }
-
-  async resetRulesToDefault() {
-    if (this.settings) {
-      this.settings.defaultRules = { ...DEFAULT_GAME_RULES };
-      await this.settingsService.updateSettings({ defaultRules: this.settings.defaultRules });
-    }
-  }
-
-  async resetPresetsToDefault() {
-    if (this.settings) {
-      this.settings.scorePresets = [...DEFAULT_SCORE_PRESETS];
-      await this.settingsService.updateSettings({ scorePresets: this.settings.scorePresets });
-    }
+  soundEffectsChanged(event: any) {
+    this.settingsService.updateSettings({ soundEffects: event.detail.checked });
   }
 
   async deleteAccount() {
@@ -127,12 +86,12 @@ export class AppSettingsPage implements OnInit {
         await this.syncService.deleteCloudData();
       }
       // Delete local data
+      this.playService.reloadActiveGame(undefined);
       await db.games.clear();
       await db.players.clear();
-      await db.turns.clear();
       await db.settings.clear();
-      // Clear app-specific localStorage (only items with Greed prefix)
-      const keysToRemove = Object.keys(localStorage).filter(key => key.startsWith('Greed.'));
+      // Clear app-specific localStorage (only items with FlipSeven prefix)
+      const keysToRemove = Object.keys(localStorage).filter(key => key.startsWith('FlipSeven.'));
       keysToRemove.forEach(key => localStorage.removeItem(key));
       // Sign out
       await this.authService.signOut();
@@ -144,7 +103,7 @@ export class AppSettingsPage implements OnInit {
   async logout() {
     this.syncService.onUserLogout();
     await this.authService.signOut();
-    localStorage.removeItem('Greed.authSkipped');
+    localStorage.removeItem('FlipSeven.authSkipped');
     await this.router.navigate(['/login'], { replaceUrl: true });
   }
 

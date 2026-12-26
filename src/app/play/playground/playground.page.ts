@@ -1,27 +1,25 @@
-import { Component, inject, OnDestroy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import {
   AlertController,
-  IonActionSheet,
   IonButton,
-  IonChip,
+  IonButtons,
   IonContent,
   IonFooter,
   IonHeader,
   IonIcon,
-  IonInput,
-  IonItem,
-  IonModal,
-  IonText,
   IonTitle,
-  IonToolbar
+  IonToolbar,
+  ToastController
 } from '@ionic/angular/standalone';
-import { PlayService, BankPreview } from '../play.service';
-import { ActionSheetButton, AlertInput } from "@ionic/angular";
 import { Router, RouterLink } from "@angular/router";
 import { addIcons } from "ionicons";
-import { menu, statsChart, trash, add, checkmark, close, arrowUndo, documentText, flag } from "ionicons/icons";
+import { chevronBack, chevronForward, flag, statsChart } from "ionicons/icons";
+import { PlayService } from '../play.service';
+import { WinnerDialogComponent } from "../winner-dialog/winner-dialog.component";
+import { SoundService } from "../../shared/sound.service";
+import { GameService } from "../../game/game.service";
+import { Game, RosterPlayer } from "../../shared/types";
+import { getTotal, parseScore } from "../../shared/scoring";
 
 @Component({
   selector: 'app-playground',
@@ -29,201 +27,137 @@ import { menu, statsChart, trash, add, checkmark, close, arrowUndo, documentText
   styleUrls: ['./playground.page.scss'],
   standalone: true,
   imports: [
-    IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule,
-    IonButton, IonActionSheet, RouterLink, IonIcon, IonText, IonFooter,
-    IonModal, IonChip, IonInput, IonItem
+    IonContent, IonHeader, IonTitle, IonToolbar, IonButton, IonButtons,
+    IonIcon, IonFooter, RouterLink, WinnerDialogComponent
   ]
 })
 export class PlaygroundPage implements OnDestroy {
 
-  readonly alertController = inject(AlertController);
   readonly playService = inject(PlayService);
-  readonly router = inject(Router);
+  private readonly alertController = inject(AlertController);
+  private readonly toastController = inject(ToastController);
+  private readonly soundService = inject(SoundService);
+  private readonly gameService = inject(GameService);
+  private readonly router = inject(Router);
 
-  private readonly timerIntervalCallback?: any;
-  elapsedHours = 0;
-  elapsedMinutes = 0;
-  elapsedSeconds = 0;
+  readonly finishedGame = signal<Game | undefined>(undefined);
+  readonly elapsed = signal('');
+  private readonly timer = setInterval(() => this.updateElapsed(), 1000);
 
-  actionSheetButtons: ActionSheetButton[];
-  isPenaltyPreviewModalOpen = false;
-  isCustomEntryModalOpen = false;
-
-  customEntryValue = signal<number | null>(null);
-  bankPreview = signal<BankPreview | null>(null);
+  readonly players = computed(() => {
+    const game = this.playService.activeGame();
+    const round = this.playService.round();
+    if (!game || !round) return [];
+    return game.roster.map(player => {
+      const total = getTotal(game, player.id);
+      return {
+        ...player,
+        total,
+        score: round.scores[player.id] ?? null,
+        progress: Math.min(100, total / game.rules.targetScore * 100)
+      };
+    });
+  });
 
   constructor() {
-    addIcons({ menu, statsChart, trash, add, checkmark, close, arrowUndo, documentText, flag });
-    this.timerIntervalCallback = setInterval(() => this.updateDurationDisplay(), 1000);
-    this.actionSheetButtons = [
-      { text: 'Undo Last Turn', data: { action: 'undo' }, icon: 'arrow-undo' },
-      { text: 'Game Rules', data: { action: 'rules' }, icon: 'document-text' },
-      { text: 'End Game', data: { action: 'end' }, icon: 'flag' },
-      { text: 'Cancel', role: 'cancel', data: { action: 'cancel' }, icon: 'close' }
-    ];
+    addIcons({ chevronBack, chevronForward, flag, statsChart });
+    this.updateElapsed();
   }
 
   ngOnDestroy() {
-    clearInterval(this.timerIntervalCallback);
+    clearInterval(this.timer);
   }
 
-  // Score entry methods
-  addPreset(points: number) {
-    this.playService.addPreset(points);
+  async onScoreInput(playerId: number, input: HTMLInputElement) {
+    const score = parseScore(input.value);
+    input.value = score === null ? '' : `${score}`;
+    await this.playService.setScore(playerId, score);
   }
 
-  addCarryOver() {
-    this.playService.addCarryOver();
+  async toggleBust(playerId: number, score: number | null) {
+    await this.playService.setScore(playerId, score === 0 ? null : 0);
   }
 
-  removeLastSegment() {
-    this.playService.removeLastSegment();
+  focusNext(input: HTMLInputElement) {
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('app-playground .score-input'));
+    const next = inputs[inputs.indexOf(input) + 1];
+    if (next) next.focus();
+    else input.blur();
   }
 
-  clearDraft() {
-    this.playService.clearDraft();
-  }
-
-  openCustomEntry() {
-    this.customEntryValue.set(null);
-    this.isCustomEntryModalOpen = true;
-  }
-
-  submitCustomEntry() {
-    const value = this.customEntryValue();
-    if (value && value > 0) {
-      this.playService.addCustom(value);
-    }
-    this.isCustomEntryModalOpen = false;
-    this.customEntryValue.set(null);
-  }
-
-  // Bank action
-  async attemptBank() {
-    const preview = this.playService.getBankPreview();
-    this.bankPreview.set(preview);
-
-    if (!preview.canBank) {
-      return;
-    }
-
-    // Show penalty preview if overshooting with lose_full_bank
-    if (preview.wouldOvershoot && preview.outcome === 'PENALTY') {
-      this.isPenaltyPreviewModalOpen = true;
-      return;
-    }
-
-    await this.confirmBank();
-  }
-
-  async confirmBank() {
-    this.isPenaltyPreviewModalOpen = false;
-    await this.playService.bank();
-  }
-
-  cancelPenaltyPreview() {
-    this.isPenaltyPreviewModalOpen = false;
-  }
-
-  // Bust action
-  async bust() {
-    await this.playService.bust();
-  }
-
-  // Action sheet handlers
-  async handleActionSheetDidDismiss(event: any) {
-    const { data, role } = event.detail;
-    if (role === 'backdrop' || role === 'cancel') {
-      return;
-    }
-
-    if (data.action === 'end') {
-      await this.endGame();
-    } else if (data.action === 'undo') {
-      await this.playService.undoLastTurn();
-    } else if (data.action === 'rules') {
-      await this.showRulesAlert();
+  async finishRound() {
+    const gameId = this.playService.activeGame()?.id;
+    const result = await this.playService.finishRound();
+    if (result.type === 'won') {
+      await this.announceWinner(gameId!);
+    } else if (result.type === 'tie') {
+      const toast = await this.toastController.create({
+        message: `Tied at ${result.score}. Play another round!`,
+        duration: 4000,
+        position: 'top',
+        color: 'tertiary'
+      });
+      await toast.present();
     }
   }
 
-  async showRulesAlert() {
+  async showEndGameAlert() {
     const game = this.playService.activeGame();
     if (!game) return;
-
-    const rules = game.rules;
-    const overshootLabel = {
-      'lose_full_bank': 'Lose Full Turn',
-      'lose_overshoot_only': 'Lose Overshoot Only',
-      'cap_at_target': 'Cap at Target'
-    }[rules.overshootPenaltyType];
-
-    const alert = await this.alertController.create({
-      header: 'Game Rules',
-      message:
-        `Target Score: ${rules.targetScore.toLocaleString()}\n` +
-        `On-Board Threshold: ${rules.onBoardThreshold.toLocaleString()}\n` +
-        `Hit Goal Exactly: ${rules.mustHitExactly ? 'Yes' : 'No'}\n` +
-        `Overshoot: ${overshootLabel}\n` +
-        `Carry-Over: ${rules.allowCarryOverBank ? 'Allowed' : 'Not Allowed'}`,
-      cssClass: 'rules-alert',
-      buttons: ['OK']
-    });
-    await alert.present();
-  }
-
-  async endGame() {
-    const game = this.playService.activeGame();
-    if (!game) return;
-
-    const alertInputs: AlertInput[] = [
-      { label: 'No Winner (Abandon)', type: 'radio', value: null, checked: true },
-      ...game.roster.map(player => ({
-        label: `${player.name} (${game.totals[player.id]?.toLocaleString() || 0})`,
-        type: 'radio' as const,
-        value: player.id,
-      }))
-    ];
 
     const alert = await this.alertController.create({
       header: 'End Game',
-      message: 'Select a winner or abandon the game.',
-      inputs: alertInputs,
+      message: 'Select a winner, or end the game without one. A game without a winner does not count in the statistics.',
+      inputs: [
+        { label: 'No winner', type: 'radio', value: null, checked: true },
+        ...game.roster.map(player => ({
+          label: `${player.name} (${getTotal(game, player.id)})`,
+          type: 'radio' as const,
+          value: player.id,
+        }))
+      ],
       buttons: [
         { text: 'Cancel', role: 'cancel' },
         { text: 'End Game', role: 'submit' }
       ]
     });
-
-    alert.onDidDismiss().then(async ({ data, role }) => {
-      if (role !== 'submit') return;
-
-      const winnerId = data.values;
-      const status = winnerId === null ? 'abandoned' : 'finished';
-
-      await this.playService.endGame(winnerId, status);
-      await this.router.navigate(['/'], { replaceUrl: true });
-    });
-
     await alert.present();
+    const { data, role } = await alert.onDidDismiss();
+    if (role !== 'submit') return;
+
+    const winner: RosterPlayer | undefined = game.roster.find(p => p.id === data.values);
+    await this.playService.endGame(winner);
+    if (winner) {
+      await this.announceWinner(game.id!);
+    } else {
+      await this.goHome();
+    }
   }
 
-  updateDurationDisplay() {
+  async reopenGame() {
+    const game = this.finishedGame();
+    this.finishedGame.set(undefined);
+    if (game) await this.playService.startGame(game);
+  }
+
+  async goHome() {
+    this.finishedGame.set(undefined);
+    await this.router.navigate(['/'], { replaceUrl: true });
+  }
+
+  private async announceWinner(gameId: number) {
+    this.finishedGame.set(await this.gameService.getGame(gameId));
+    await this.soundService.playWinner();
+  }
+
+  private updateElapsed() {
     const game = this.playService.activeGame();
     if (!game) return;
-
-    const totalSeconds = (Date.now() - game.startedOn) / 1000;
-    this.elapsedHours = Math.floor(totalSeconds / 60 / 60);
-    this.elapsedMinutes = Math.floor(totalSeconds / 60) % 60;
-    this.elapsedSeconds = Math.floor(totalSeconds % 60);
+    const seconds = Math.floor((Date.now() - game.startedOn) / 1000);
+    const pad = (value: number) => `${value}`.padStart(2, '0');
+    const hours = Math.floor(seconds / 3600);
+    const time = `${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+    this.elapsed.set(hours > 0 ? `${hours}:${time}` : time);
   }
 
-  formatNumber(value: number): string {
-    return value.toLocaleString();
-  }
-
-  getRoundNumber(): number {
-    const game = this.playService.activeGame();
-    if (!game) return 1;
-    return Math.floor((game.turnNumber - 1) / game.playerIds.length) + 1;
-  }
 }

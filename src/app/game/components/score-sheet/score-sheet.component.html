@@ -1,0 +1,35 @@
+@if (rounds().length > 0) {
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Round</th>
+          @for (player of game().roster; track player.id) {
+            <th scope="col">{{ player.name }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (round of rounds(); track $index) {
+          <tr>
+            <th scope="row">{{ $index + 1 }}</th>
+            @for (player of game().roster; track player.id) {
+              @let score = round.scores[player.id];
+              <td [class.bust]="score === 0">{{ score === 0 ? 'Bust' : score ?? '–' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          @for (entry of totals(); track entry.id) {
+            <td>{{ entry.total }}</td>
+          }
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+} @else {
+  <p class="empty">No scores yet</p>
+}

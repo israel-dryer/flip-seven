@@ -1,5 +1,5 @@
 // Service worker for PWA
-const CACHE_NAME = 'greed-v1.1.2';
+const CACHE_NAME = 'flip-seven-v0.1.0';
 
 self.addEventListener('install', (event) => {
   // Skip waiting to activate new service worker immediately
@@ -12,7 +12,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames
-          .filter(name => name.startsWith('greed-') && name !== CACHE_NAME)
+          .filter(name => name.startsWith('flip-seven-') && name !== CACHE_NAME)
           .map(name => caches.delete(name))
       );
     }).then(() => {

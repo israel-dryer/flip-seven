@@ -53,15 +53,15 @@ export class HomePage implements OnInit {
   ) {
     addIcons({ checkbox, squareOutline, add, checkmark });
 
-    const _playerCount = localStorage.getItem('Greed.playerCount');
+    const _playerCount = localStorage.getItem('FlipSeven.playerCount');
     if (_playerCount) {
       this.playerCount = parseInt(_playerCount);
     }
-    const _gameCount = localStorage.getItem('Greed.gameCount');
+    const _gameCount = localStorage.getItem('FlipSeven.gameCount');
     if (_gameCount) {
       this.gameCount = parseInt(_gameCount);
     }
-    const _userPlayer = localStorage.getItem('Greed.userPlayer');
+    const _userPlayer = localStorage.getItem('FlipSeven.userPlayer');
     if (_userPlayer) {
       this.userPlayer = JSON.parse(_userPlayer);
     }
@@ -69,18 +69,18 @@ export class HomePage implements OnInit {
     liveQuery(() => gameService.getGameCount())
       .subscribe(gameCount => {
         this.gameCount = gameCount;
-        localStorage.setItem('Greed.gameCount', `${gameCount}`);
+        localStorage.setItem('FlipSeven.gameCount', `${gameCount}`);
       });
     liveQuery(() => playerService.getPlayerCount())
       .subscribe(playerCount => {
         this.playerCount = playerCount;
-        localStorage.setItem('Greed.playerCount', `${playerCount}`);
+        localStorage.setItem('FlipSeven.playerCount', `${playerCount}`);
       });
     liveQuery(() => this.playerService.getUserPlayer())
       .subscribe(player => {
         this.userPlayer = player;
         if (this.userPlayer) {
-          localStorage.setItem('Greed.userPlayer', JSON.stringify(this.userPlayer));
+          localStorage.setItem('FlipSeven.userPlayer', JSON.stringify(this.userPlayer));
         }
       });
   }
@@ -93,7 +93,7 @@ export class HomePage implements OnInit {
     const userPlayerFromDb = await this.playerService.getUserPlayer();
     if (userPlayerFromDb) {
       this.userPlayer = userPlayerFromDb;
-      localStorage.setItem('Greed.userPlayer', JSON.stringify(userPlayerFromDb));
+      localStorage.setItem('FlipSeven.userPlayer', JSON.stringify(userPlayerFromDb));
       return;
     }
 

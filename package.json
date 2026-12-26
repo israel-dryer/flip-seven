@@ -1,8 +1,7 @@
 {
-  "name": "greed",
-  "version": "1.1.2",
+  "name": "flip-seven",
+  "version": "0.1.0",
   "author": "Israel Dryer",
-  "homepage": "https://greed.izzybit.com",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -33,7 +32,6 @@
     "firebase": "^12.8.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
-    "swiper": "^11.2.4",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },
@@ -64,5 +62,5 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.6.3"
   },
-  "description": "A scorekeeper app for Greed (Farkle-style) dice games."
+  "description": "A scorekeeper app for the Flip 7 card game."
 }
