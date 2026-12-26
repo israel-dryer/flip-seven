@@ -42,27 +42,27 @@
         <ion-label>Game Info</ion-label>
       </ion-item-divider>
       <ion-item>
-        <ion-input readonly [value]="getStatus(game)">
+        <ion-input readonly labelPlacement="stacked" [value]="getStatus(game)">
           <ion-label slot="label" color="medium">Status</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="getDate(game)">
+        <ion-input readonly labelPlacement="stacked" [value]="getDate(game)">
           <ion-label slot="label" color="medium">Date</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="getDuration(game)">
+        <ion-input readonly labelPlacement="stacked" [value]="getDuration(game)">
           <ion-label slot="label" color="medium">Duration</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="getRoundCount(game)">
+        <ion-input readonly labelPlacement="stacked" [value]="getRoundCount(game)">
           <ion-label slot="label" color="medium">Rounds</ion-label>
         </ion-input>
       </ion-item>
       <ion-item>
-        <ion-input readonly [value]="game.rules.targetScore">
+        <ion-input readonly labelPlacement="stacked" [value]="game.rules.targetScore">
           <ion-label slot="label" color="medium">Target Score</ion-label>
         </ion-input>
       </ion-item>
