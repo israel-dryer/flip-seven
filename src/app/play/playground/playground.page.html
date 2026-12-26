@@ -24,9 +24,11 @@
         <span>{{ elapsed() }}</span>
       </div>
 
-      <!-- Tracking the round creates a new element for every round, which starts the animation -->
-      @for (index of [playService.roundIndex()]; track index) {
-        <div class="round-splash" role="status">Round {{ index + 1 }}</div>
+      <!-- Every round has its own element, so the animation starts when the round changes -->
+      @for (round of game.rounds; track $index) {
+        @if ($index === playService.roundIndex()) {
+          <div class="round-splash" role="status">Round {{ $index + 1 }}</div>
+        }
       }
 
       @for (player of players(); track player.id) {
