@@ -13,6 +13,8 @@ import {
   IonItemDivider,
   IonLabel,
   IonList,
+  IonSegment,
+  IonSegmentButton,
   IonText,
   IonTitle,
   IonToolbar
@@ -36,7 +38,7 @@ const STATUS_LABELS = { in_progress: 'In progress', finished: 'Finished', abando
   imports: [
     IonContent, IonHeader, IonTitle, IonToolbar, IonButton, IonButtons, IonBackButton,
     IonLabel, IonIcon, IonInput, IonList, IonItem, IonItemDivider, IonText, IonFooter,
-    ScoreSheetComponent
+    IonSegment, IonSegmentButton, ScoreSheetComponent
   ]
 })
 export class GameDetailPage implements OnDestroy {
@@ -48,6 +50,7 @@ export class GameDetailPage implements OnDestroy {
   private readonly playService = inject(PlayService);
 
   private readonly gameId = parseInt(inject(ActivatedRoute).snapshot.queryParams['id'], 10);
+  readonly tab = signal<'summary' | 'scores'>('summary');
   readonly game = signal<Game | undefined>(undefined);
   readonly standings = computed(() => {
     const game = this.game();

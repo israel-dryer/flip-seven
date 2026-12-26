@@ -10,63 +10,72 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="tab()" (ionChange)="tab.set($any($event.detail.value))">
+      <ion-segment-button value="summary">
+        <ion-label>Summary</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="scores">
+        <ion-label>Score Sheet</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
 </ion-header>
 
 @if (game(); as game) {
   <ion-content fullscreen>
-    <ion-list>
-      <ion-item-divider>
-        <ion-label>Standings</ion-label>
-      </ion-item-divider>
-      @for (entry of standings(); track entry.player.id) {
+    @if (tab() === 'summary') {
+      <ion-list>
+        <ion-item-divider>
+          <ion-label>Standings</ion-label>
+        </ion-item-divider>
+        @for (entry of standings(); track entry.player.id) {
+          <ion-item>
+            <ion-label>
+              <div class="player-standing">
+                <span class="rank">{{ entry.rank }}.</span>
+                <span>{{ entry.player.name }}</span>
+                @if (game.winnerPlayerId === entry.player.id) {
+                  <ion-icon name="trophy" color="tertiary" aria-label="Winner"></ion-icon>
+                }
+              </div>
+            </ion-label>
+            <ion-text slot="end" class="score">{{ entry.total }}</ion-text>
+          </ion-item>
+        }
+
+        <ion-item-divider>
+          <ion-label>Game Info</ion-label>
+        </ion-item-divider>
         <ion-item>
-          <ion-label>
-            <div class="player-standing">
-              <span class="rank">{{ entry.rank }}.</span>
-              <span>{{ entry.player.name }}</span>
-              @if (game.winnerPlayerId === entry.player.id) {
-                <ion-icon name="trophy" color="tertiary" aria-label="Winner"></ion-icon>
-              }
-            </div>
-          </ion-label>
-          <ion-text slot="end" class="score">{{ entry.total }}</ion-text>
+          <ion-input readonly labelPlacement="stacked" [value]="getStatus(game)">
+            <ion-label slot="label" color="medium">Status</ion-label>
+          </ion-input>
         </ion-item>
-      }
-
-      <ion-item-divider>
-        <ion-label>Score Sheet</ion-label>
-      </ion-item-divider>
+        <ion-item>
+          <ion-input readonly labelPlacement="stacked" [value]="getDate(game)">
+            <ion-label slot="label" color="medium">Date</ion-label>
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input readonly labelPlacement="stacked" [value]="getDuration(game)">
+            <ion-label slot="label" color="medium">Duration</ion-label>
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input readonly labelPlacement="stacked" [value]="getRoundCount(game)">
+            <ion-label slot="label" color="medium">Rounds</ion-label>
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input readonly labelPlacement="stacked" [value]="game.rules.targetScore">
+            <ion-label slot="label" color="medium">Target Score</ion-label>
+          </ion-input>
+        </ion-item>
+      </ion-list>
+    } @else {
       <app-score-sheet [game]="game"></app-score-sheet>
-
-      <ion-item-divider>
-        <ion-label>Game Info</ion-label>
-      </ion-item-divider>
-      <ion-item>
-        <ion-input readonly labelPlacement="stacked" [value]="getStatus(game)">
-          <ion-label slot="label" color="medium">Status</ion-label>
-        </ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input readonly labelPlacement="stacked" [value]="getDate(game)">
-          <ion-label slot="label" color="medium">Date</ion-label>
-        </ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input readonly labelPlacement="stacked" [value]="getDuration(game)">
-          <ion-label slot="label" color="medium">Duration</ion-label>
-        </ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input readonly labelPlacement="stacked" [value]="getRoundCount(game)">
-          <ion-label slot="label" color="medium">Rounds</ion-label>
-        </ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input readonly labelPlacement="stacked" [value]="game.rules.targetScore">
-          <ion-label slot="label" color="medium">Target Score</ion-label>
-        </ion-input>
-      </ion-item>
-    </ion-list>
+    }
   </ion-content>
 
   <ion-footer>
